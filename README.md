@@ -1,32 +1,3 @@
-发布程序的流程说明：
-修改 `assets\version` 版本号。
-
-
-
-```sh
-# 提交代码，打标签
-git tag v1.3.2-beta24-02-02
-
-# 推送到 pro 远程库
-git push pro --tag
-
-# 编译
-# 有新标签docker版本会自动在 github action 编译
-
-
-
-# 二进制版本，需要将代码推到主库，并且在虚拟机中找到项目目录和编译的镜像，并拉取标签，启动容器并进去拉取代码
-
-# 虚拟机编译
-git pull --tag
-
-# 注意切换到分支要编译的分支
-chmod +x ./build && ./build -r
-
-# 编译成功后下载各种二进制文件上传到github
-
-```
-
 
 [[ 简体中文 ]](https://doc.sun-panel.top/zh_cn/) |
 [[ English ]](https://doc.sun-panel.top/)
@@ -48,9 +19,9 @@ chmod +x ./build && ./build -r
 [![github downloads](https://img.shields.io/github/downloads/hslr-s/sun-panel/total.svg?logo=github)](https://github.com/hslr-s/sun-panel/releases)
 [![docker pulls](https://img.shields.io/docker/pulls/hslr/sun-panel.svg?logo=docker)](https://hub.docker.com/r/hslr/sun-panel)
 
-[[ 中文文档 ]](https://sun-panel-doc.enianteam.com/zh_cn) |
-[[ Document ]](https://sun-panel-doc.enianteam.com) |
-[[ Demo ]](http://sunpaneldemo.enianteam.com) 
+[[ 中文文档 ]](https://doc.sun-panel.top/zh_cn/) |
+[[ Document ]](https://doc.sun-panel.top/) |
+[[ Demo ]](http://demo.sun-panel.top) 
 
 A server, NAS navigation panel, Homepage, Browser homepage.
 <br>
@@ -62,9 +33,8 @@ A server, NAS navigation panel, Homepage, Browser homepage.
 ![](./doc/images/main-dark.png)
 
 > [!IMPORTANT]
-> In order to maintain the livelihood, the author added some [`PRO`] (https://pro.sun-panel.top) function, so the project temporarily entered a closed source state.; At present, the latest version of the open source is `v1.3.0`, [Please see the latest version of closed source](https://github.com/hslr-s/sun-panel/releases).; When the modular technology is developed, the separation of the PRO and the programs will be opened again, and the closed source will have no effect on ordinary users.; Let's look forward to open source again, and at the same time, we are welcome to supervise and review the security of the program.
-> 
-> 作者为了维持生计，增加了一些 [`PRO`](https://pro.sun-panel.top) 功能，所以项目暂时进入闭源状态。目前开源最新版本为`v1.3.0`，[闭源最新版本请查看](https://github.com/hslr-s/sun-panel/releases)。待开发出模块化技术，然后对PRO和主程序进行分离会再次开源，闭源对普通用户没有任何影响。我们一起期待再次开源吧，同时也欢迎各位大佬对程序的安全性进行监督和审查。
+> In order to maintain the livelihood, the author added some [`PRO`](https://pro.sun-panel.top) function, so the project temporarily entered a closed source state.; At present, the latest version of the open source is `v1.3.0`, [Please see the latest version of closed source](https://github.com/hslr-s/sun-panel/releases).; When the modular technology is developed, the separation of the PRO and the programs will be opened again, and the closed source will have no effect on ordinary users.; Let's look forward to open source again, and at the same time, we are welcome to supervise and review the security of the program.
+
 
 ## 😎 Features
 
