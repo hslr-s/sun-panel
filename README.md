@@ -67,7 +67,7 @@ A server, NAS navigation panel, Homepage, Browser homepage.
 
 
 ## 🐳 Deployment tutorial
-[Deployment Tutorial](https://doc.sun-panel.top/zh_cn/usage/quick_deploy.html)
+[Deployment Tutorial](https://doc.sun-panel.top/usage/quick_deploy.html)
 
 ## 🍵 Donate
 
