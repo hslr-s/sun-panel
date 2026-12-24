@@ -5,14 +5,13 @@ import { NAlert, NButton, NCard, NDataTable, NDropdown, NTag, useDialog, useMess
 import type { DataTableColumns, PaginationProps } from 'naive-ui'
 import EditUser from './EditUser/index.vue'
 import { getPublicVisitUser, setPublicVisitUser, deletes as usersDeletes, getList as usersGetList } from '@/api/panel/users'
-import { ProTag, SvgIcon } from '@/components/common'
-import { useAuthStore, useProAuthorizeStore } from '@/store'
+import { SvgIcon } from '@/components/common'
+import { useAuthStore } from '@/store'
 import { t } from '@/locales'
 import { AdminAuthRole } from '@/enums/admin'
 
 const message = useMessage()
 const authStore = useAuthStore()
-const proAuth = useProAuthorizeStore()
 
 const tableIsLoading = ref<boolean>(false)
 const editUserDialogShow = ref<boolean>(false)
@@ -196,10 +195,6 @@ function handlePageChange(page: number) {
 
 // 添加
 function handleAdd() {
-  if (proAuth.isExpired && userList.value && userList.value.length >= 2) {
-    message.warning(t('adminSettingUsers.noProCreateLimitWarning'))
-    return
-  }
   editUserDialogShow.value = true
   editUserUserInfo.value = {}
 }
@@ -261,8 +256,6 @@ onMounted(() => {
         <NButton type="primary" size="small" @click="handleAdd">
           {{ $t('common.add') }}
         </NButton>
-
-        <ProTag class="mx-2" show-icon :content="t('adminSettingUsers.addUserNoProText')" />
       </div>
 
       <NDataTable

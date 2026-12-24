@@ -14,7 +14,6 @@ func InitAbout(router *gin.RouterGroup) {
 
 		// 需要登录可以调用的接口
 		lr := router.Group("about/", middleware.LoginInterceptor)
-		lr.POST("version/checkNewVersion", about.CheckNewVersion)
 		lr.POST("version/setAutoCheckNewVersion", about.SetAutoCheckNewVersion)
 		lr.POST("version/getAutoCheckNewVersion", about.GetAutoCheckNewVersion)
 	}

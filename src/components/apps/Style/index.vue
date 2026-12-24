@@ -16,7 +16,7 @@ import { set as setUserConfig } from '@/api/panel/userConfig'
 import { t } from '@/locales'
 import { apiRespErrMsg } from '@/utils/cmn/apiMessage'
 import { FileType, PanelPanelConfigStyleEnum } from '@/enums'
-import { STip } from '@/components/common'
+import { GalleryPicker, STip } from '@/components/common'
 
 const authStore = useAuthStore()
 const panelState = usePanelState()
@@ -392,6 +392,7 @@ function handleNetModeChangeAutoMaxPingMsChange(value: number) {
       <div class="flex items-center mt-[5px]">
         <span class="mr-[10px]">{{ $t('apps.baseSettings.editImageURL') }}</span>
         <NSwitch v-model:value="showWallpaperInput" size="small" />
+        <GalleryPicker class="ml-auto" :type="FileType.Wallpaper" @select="(src: string) => panelState.panelConfig.backgroundImageSrc = src" />
       </div>
       <div v-if="showWallpaperInput" class="mt-1">
         <NInput v-model:value="panelState.panelConfig.backgroundImageSrc" type="text" size="small" clearable />

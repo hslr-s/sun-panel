@@ -5,6 +5,14 @@ import (
 	"time"
 )
 
+type LatestVersion struct {
+	ReleaseTime time.Time `json:"releaseTime"`
+	Type        string    `json:"type"`
+	Version     string    `json:"version"`
+	DownloadURL string    `json:"downloadURL"`
+	PageUrl     string    `json:"pageUrl"`
+}
+
 type VersionStruct struct {
 }
 

@@ -4,7 +4,6 @@
   },
   "adminSettingUsers": {
     "EditpasswordPlaceholder": "请输入新密码，留空密码不变",
-    "addUserNoProText": "非 PRO 授权最多只能创建两个账号",
     "alertText": "账号之间的数据不互通。",
     "appName": "账号管理",
     "currentUseUsername": "当前账号",
@@ -14,7 +13,6 @@
       "roleRequired": "请选择角色",
       "usernameRequired": "请输入账号且大于5个字符"
     },
-    "noProCreateLimitWarning": "非 PRO 最多只能创建两个账号",
     "passwordPlaceholder": "请输入密码",
     "pblicText": "公开",
     "role": "角色",
@@ -32,13 +30,16 @@
     "1005": "当前无权限操作",
     "1006": "账号不存在",
     "1007": "旧密码错误",
-    "1008": "没有PRO授权",
     "1200": "数据库出错",
     "1201": "请至少保留一个",
     "1202": "未找到数据记录",
     "1300": "上传失败",
     "1301": "上传失败，不被支持的文件格式",
-    "1400": "参数格式错误"
+    "1400": "参数格式错误",
+    "1500": "备份或恢复任务正在进行，请稍后再试",
+    "1501": "备份文件无效或已损坏",
+    "1502": "备份失败，请查看运行日志",
+    "1503": "恢复失败，请查看运行日志"
   },
   "appLauncher": {
     "title": "系统应用"
@@ -46,24 +47,28 @@
   "apps": {
     "about": {
       "QR": "二维码(推荐)",
-      "alreadyLatestVersion": "已经是最新版本",
       "appName": "关于",
       "author": "作者：",
-      "checkFailed": "检查更新失败，请点此去官网查看",
-      "checkUpdate": "检查新版本",
-      "checkUploadTip1": "1. 如果部署机在有联网的情况下，一直检查失败，请检查部署机的时间是否为任意时区标准时间。",
-      "checkUploadTip2": "2. 仅支持检查是否有新版本，不支持在线更新。更新前请务必查看更新日志和备份数据！",
-      "checkUploadTip3": "3. 如果想体验 beta 版本，请勾选后再次检查",
       "communicationGroup": "交流群：",
       "discussions": "交流社区：",
       "donate": "🧧打赏",
       "faq": "常见问题",
       "frontVersionText": "前端编译时间",
       "groupChat": "QQ、TG交流群",
-      "haveNewVersion": "有新版本",
       "issue": "建议反馈：",
       "viewUpdateLog": "点此查看更新日志",
       "website": "网站："
+    },
+    "backup": {
+      "appName": "备份与恢复",
+      "export": "创建并下载备份",
+      "exportTip": "备份所有账号的数据、图标与壁纸，以及自定义 JS 和 CSS。",
+      "restore": "恢复备份",
+      "restoreConfirm": "将用 {name} 替换当前所有账号和配置，所有账号都需要重新登录。确定继续吗？",
+      "restoreSuccess": "恢复成功，请重新登录",
+      "restoreTip": "当前数据库会被备份内容替换，替换前会自动在服务器上保存一份数据库快照。已有的图片不会被删除。",
+      "selectFile": "选择备份文件",
+      "sensitiveTip": "备份文件包含账号密码信息和 OpenAPI Token，请妥善保管。配置文件 conf.ini 不在备份范围内。"
     },
     "baseSettings": {
       "accountSwitcher": "账号切换器",
@@ -150,7 +155,7 @@
       "customDangerAlert": "这是一个危险的操作，请不要填入不被信任的代码，这样可能会导致隐私泄露、布局错乱或者被攻击等。如果未生效请清理浏览器缓存",
       "customImageURL": "自定义图片地址（支持 API 地址）",
       "customJSAndCss": "自定义JS和CSS文件",
-      "customJSAndCssAlert": "如果没有PRO授权，可以进入到安装Sun-Panel的NAS或服务器，找到“自定义”的路径（{path}）直接修改和保存文件，仍然是生效的",
+      "customJSAndCssAlert": "也可以在服务器上直接修改“{path}”目录下的文件",
       "favicon": "站点图标",
       "isEnableItemCardCache": "启用项目卡片数据缓存",
       "isEnableItemCardCacheTip": "是否启用项目卡片数据缓存，启用后可以提升分组和卡片加载速度",
@@ -182,33 +187,9 @@
       "stopOpenApi": "停用OpenAPI",
       "updateTokenDialogText": "你确定要继续操作吗，继续操作Token将失效"
     },
-    "proAuth": {
-      "FAQButton": "查看常见问题",
-      "card": {
-        "expiredText": "已于{date}过期",
-        "notExpiredText": "{date}到期",
-        "upgradePRO": "升级为PRO"
-      },
-      "funcDescription": "功能比较",
-      "goToSunPanelAuthSite": "授权官网",
-      "hideProBadgeText": "隐藏所有的 PRO 功能徽章以及说明",
-      "login": "登录",
-      "loginSunPanel": "登录Sun-Panel授权平台",
-      "logout": "退出",
-      "logoutConfirm": "你确定要退出PRO授权账号吗？",
-      "notLogin": "未登录",
-      "password": "密码",
-      "refreshAuth": "刷新授权信息",
-      "registerAccount": "没有账号，去注册",
-      "serverError": "授权服务器出错了，请稍后再试",
-      "textDescription": "由于作者需要维持生计，故而在项目中增添了一些仅限Pro授权用户享有的特色功能。若您愿意，可以通过授权平台购买支持，这不仅是对作者辛勤开发的认可，更是激励作者继续探索、增添更多精彩功能的动力源泉。此项支持完全基于您的自愿，作者深知您的慷慨与信任，因此，即便在未来增加更多优秀Pro功能的同时，也依然会不断推出免费的功能，敬请期待...❤️❤️❤️",
-      "tokenExpired": "授权账号登录已失效，请刷新页面后重新登录",
-      "username": "账号",
-      "usernameWithPasswordIsNotEmpty": "账号和密码不可以为空"
-    },
     "uploadsFileManager": {
-      "alertText": "你可以在这里管理你上传过的壁纸和图标",
-      "appName": "上传文件管理",
+      "alertText": "管理你上传过的壁纸和图标。公共图库由管理员维护，所有账号都可以使用。",
+      "appName": "图库",
       "copyFailed": "复制失败",
       "copyLink": "复制链接",
       "copySuccess": "链接复制成功，您可以粘贴在任意图片地址栏中使用",
@@ -273,7 +254,6 @@
     "no": "否",
     "noData": "暂无数据",
     "noHttpsWarning": "在非 https 下访问，此功能可能受限",
-    "noPorAuth": "此功能为PRO授权功能，需要授权后才能使用，如已授权请刷新页面",
     "onlyName": "唯一标识",
     "password": "密码",
     "publicModeRestricted": "在公开模式下此功能受限",
@@ -318,7 +298,6 @@
       "accountExist": "账号已存在，请尝试添加其他账号",
       "accountSwitch": "账号切换",
       "addAccount": "添加已有账号",
-      "addAccountQuantityLimit": "非 RPO 授权，限制账号切换数量为{number}个",
       "failed": "失效",
       "loggedInAccount": "已登录账号",
       "logoutAllConfirmText": "您确定要安全退出全部账号吗？",
@@ -336,7 +315,6 @@
     "searchBox": {
       "iconUploadHint": "图标图片推荐使用svg格式，推荐1:1比例",
       "inputPlaceholder": "请输入搜索内容",
-      "noProAuth": "非 PRO 授权，除默认搜索引擎之外，最多只能添加2个自定义搜索引擎",
       "openWithNewOpen": "搜索结果使用新窗口打开",
       "searchEngineManage": "搜索引擎管理",
       "uploadImage": "选择上传图片/图标",
@@ -359,6 +337,13 @@
   },
   "form": {
     "required": "必填项"
+  },
+  "gallery": {
+    "mine": "我的图库",
+    "other": "其他",
+    "public": "公共图库",
+    "selectFromGallery": "从图库选择",
+    "upload": "上传图片"
   },
   "iconItem": {
     "add": "添加项目",
@@ -435,9 +420,6 @@
     "goToLogin": "前往登录",
     "openLanUrl": "打开局域网地址",
     "openWanUrl": "打开公网地址"
-  },
-  "proAuth": {
-    "appName": "PRO授权"
   },
   "settingUserInfo": {
     "confirmLogoutText": "你确定要退出登录吗？",

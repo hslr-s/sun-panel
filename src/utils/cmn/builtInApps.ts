@@ -7,9 +7,8 @@ import ItemGroupManageSvg from '@/assets/svg-icons/material-symbols-ad-group-out
 import UploadFileManagerSvg from '@/assets/svg-icons/tabler-file-upload.svg'
 import ImportExportSvg from '@/assets/svg-icons/icon-park-outline-import-and-export.svg'
 import OpenAPISvg from '@/assets/svg-icons/tabler-api.svg'
+import BackupSvg from '@/assets/svg-icons/material-symbols-save.svg'
 import AboutSvg from '@/assets/svg-icons/lucide-info.svg'
-
-import ProAuthSvg from '@/assets/svg-icons/tabler-award.svg'
 
 // [未知原因]，需要深究（猜测无法监听）-此处需要单独设置一下语言否则不生效 // 临时解决
 const appStore = useAppStore()
@@ -83,11 +82,11 @@ export const systemApps: SystemApp[] = [
 
   },
   {
-    name: t('proAuth.appName'),
-    componentName: 'ProAuth',
-    icon: 'tabler:award',
+    name: t('apps.backup.appName'),
+    componentName: 'Backup',
+    icon: 'material-symbols:save',
     roles: [1],
-    iconSrc: ProAuthSvg,
+    iconSrc: BackupSvg,
   },
 
   {

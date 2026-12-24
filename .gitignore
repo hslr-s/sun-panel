@@ -41,6 +41,7 @@ service/lang
 service/database
 service/web
 service/uploads
+service/backup
 service/plugins
 service/custom
 service/cert

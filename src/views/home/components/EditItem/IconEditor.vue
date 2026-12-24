@@ -3,6 +3,7 @@ import { NButton, NInput, NRadioButton, NRadioGroup, NUpload } from 'naive-ui'
 import type { UploadFileInfo } from 'naive-ui'
 import { computed, defineProps } from 'vue'
 // import { ItemIcon } from '@/components/common'
+import { GalleryPicker } from '@/components/common'
 import { useAuthStore } from '@/store'
 import { apiRespErrMsg } from '@/utils/cmn'
 import { t } from '@/locales'
@@ -84,6 +85,11 @@ const handleUploadFinish = ({
 
   return file
 }
+
+function handleGallerySelect(src: string) {
+  itemIconInfo.value.src = src
+  emit('update:itemIcon', itemIconInfo.value || null)
+}
 </script>
 
 <template>
@@ -158,6 +164,7 @@ const handleUploadFinish = ({
               {{ $t('iconItem.selectUpload') }}
             </NButton>
           </NUpload>
+          <GalleryPicker :type="FileType.CardIcon" @select="handleGallerySelect" />
         </div>
       </div>
     </div>

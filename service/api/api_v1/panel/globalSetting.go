@@ -16,16 +16,6 @@ import (
 type GlobalSettingApi struct {
 }
 
-func (a *GlobalSettingApi) getCustomPath() string {
-	webPath := global.Config.GetValueStringOrDefault("base", "web_path")
-	customPath := global.Config.GetValueString("base", "custom_style_path")
-	if customPath == "" {
-		customPath = webPath + "/custom"
-	}
-
-	return customPath
-}
-
 // 保存全局站点设置
 func (a *GlobalSettingApi) SaveSiteStting(c *gin.Context) {
 	req := panelApiStructs.GlobalSettingSite{}
@@ -41,7 +31,7 @@ func (a *GlobalSettingApi) SaveSiteStting(c *gin.Context) {
 func (a *GlobalSettingApi) GetSiteStting(c *gin.Context) {
 	resp := panelApiStructs.GlobalSettingSite{}
 
-	biz.GlobalSetting.GetSiteSttingNoCheckExpired(&resp)
+	biz.GlobalSetting.GetSiteStting(&resp)
 	apiReturn.SuccessData(c, resp)
 }
 
@@ -68,14 +58,14 @@ func (a *GlobalSettingApi) UploadFaviconImage(c *gin.Context) {
 }
 
 func (a *GlobalSettingApi) GetCustomStylePath(c *gin.Context) {
-	customPath := a.getCustomPath()
+	customPath := biz.GlobalSetting.GetCustomPath()
 	apiReturn.SuccessData(c, gin.H{
 		"customPath": customPath,
 	})
 }
 
 func (a *GlobalSettingApi) GetCustomJsAndCssCode(c *gin.Context) {
-	customPath := a.getCustomPath()
+	customPath := biz.GlobalSetting.GetCustomPath()
 	resp := panelApiStructs.GlobalSettingCustomJsAndCss{}
 
 	cssFilePath := customPath + "/index.css"
@@ -97,7 +87,7 @@ func (a *GlobalSettingApi) GetCustomJsAndCssCode(c *gin.Context) {
 }
 
 func (a *GlobalSettingApi) SaveCustomJsAndCssCode(c *gin.Context) {
-	customPath := a.getCustomPath()
+	customPath := biz.GlobalSetting.GetCustomPath()
 
 	if ok, err := cmn.PathExists(customPath); err != nil || !ok {
 		err := os.MkdirAll(customPath, os.ModePerm)
@@ -110,11 +100,6 @@ func (a *GlobalSettingApi) SaveCustomJsAndCssCode(c *gin.Context) {
 	req := panelApiStructs.GlobalSettingCustomJsAndCss{}
 	if err := c.ShouldBindBodyWith(&req, binding.JSON); err != nil {
 		apiReturn.ErrorParamFomat(c, err.Error())
-		return
-	}
-
-	if biz.ProAuth.ProIsExpired() {
-		apiReturn.ErrorByCode(c, apiReturn.ErrCodeNoPROAuthorization)
 		return
 	}
 

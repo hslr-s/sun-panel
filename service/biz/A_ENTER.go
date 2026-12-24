@@ -1,7 +1,6 @@
 package biz
 
 var (
-	ProAuth       = ProAuthType{}
 	GlobalSetting = GlobalSettingType{}
 	Item          = ItemType{}
 	ItemGroup     = ItemGroupType{}
@@ -10,4 +9,5 @@ var (
 	Version       = VersionStruct{}
 	Captcha       = CaptchaType{}
 	File          = FileType{}
+	Backup        = BackupType{}
 )

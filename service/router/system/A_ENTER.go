@@ -12,4 +12,5 @@ func Init(routerGroup *gin.RouterGroup) {
 	InitMonitorRouter(routerGroup)
 	InitOpenApiRouter(routerGroup)
 	InitCaptchaRouter(routerGroup)
+	InitBackupRouter(routerGroup)
 }

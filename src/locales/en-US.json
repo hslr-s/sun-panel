@@ -4,7 +4,6 @@
   },
   "adminSettingUsers": {
     "EditpasswordPlaceholder": "Enter new password, leave blank to keep the current password",
-    "addUserNoProText": "Non-PRO authorization can only create up to two accounts.",
     "alertText": "Data between accounts are not interoperable.",
     "appName": "Account management",
     "currentUseUsername": "Current username",
@@ -14,7 +13,6 @@
       "roleRequired": "Please select a role",
       "usernameRequired": "Enter username with at least 5 characters"
     },
-    "noProCreateLimitWarning": "Non-PRO users can only create up to two accounts.",
     "passwordPlaceholder": "Enter password",
     "pblicText": "Public",
     "role": "Role",
@@ -32,13 +30,16 @@
     "1005": "Currently no permission to operate",
     "1006": "Account does not exist",
     "1007": "Old password error",
-    "1008": "No PRO authorization",
     "1200": "database error",
     "1201": "Please keep at least one",
     "1202": "Data record not found",
     "1300": "Upload failed",
     "1301": "Upload failed, unsupported file format",
-    "1400": "Parameter format error"
+    "1400": "Parameter format error",
+    "1500": "Another backup or restore is running, please try again later",
+    "1501": "The backup file is invalid or damaged",
+    "1502": "Backup failed, please check the server log",
+    "1503": "Restore failed, please check the server log"
   },
   "appLauncher": {
     "title": "System Applications"
@@ -46,24 +47,28 @@
   "apps": {
     "about": {
       "QR": "QR Code(recommend)",
-      "alreadyLatestVersion": "Already the latest version",
       "appName": "About",
       "author": "Author:",
-      "checkFailed": "Failed to check for updates, please click here to check on the official website",
-      "checkUpdate": "Check for new version",
-      "checkUploadTip1": "1. If the deployment machine keeps failing to check when connected to the Internet, please check whether the time of the deployment machine is the standard time of any time zone.",
-      "checkUploadTip2": "2. Only supports checking whether there is a new version, and does not support online updates. \nPlease be sure to check the update log and backup data before updating!",
-      "checkUploadTip3": "3. If you want to experience the beta version, please check it again",
       "communicationGroup": "Communication group:",
       "discussions": "Discussions:",
       "donate": "☕Donate",
       "faq": "FAQ",
       "frontVersionText": "Front-end compile time",
       "groupChat": "QQ, TG communication group",
-      "haveNewVersion": "New version",
       "issue": "Feedback:",
       "viewUpdateLog": "Click here to view the update log",
       "website": "Website:"
+    },
+    "backup": {
+      "appName": "Backup & Restore",
+      "export": "Create and download backup",
+      "exportTip": "Backs up the data of all accounts, icons and wallpapers, and custom JS and CSS.",
+      "restore": "Restore backup",
+      "restoreConfirm": "All current accounts and settings will be replaced with {name}, and every account will have to log in again. Continue?",
+      "restoreSuccess": "Restored. Please log in again",
+      "restoreTip": "The current database is replaced by the backup. A snapshot of it is saved on the server first. Existing images are not deleted.",
+      "selectFile": "Select backup file",
+      "sensitiveTip": "The backup contains account password data and OpenAPI tokens, so keep it safe. The conf.ini file is not included."
     },
     "baseSettings": {
       "accountSwitcher": "Account switcher",
@@ -150,7 +155,7 @@
       "customDangerAlert": "This is a dangerous operation. Please do not fill in untrusted code, which may lead to privacy leaks, layout confusion, or attacks. \nIf it does not take effect, please clear your browser cache.",
       "customImageURL": "Customize image URL (supported API address)",
       "customJSAndCss": "Custom JS and CSS files",
-      "customJSAndCssAlert": "If you do not have PRO authorization, you can enter the NAS or server where Sun-Panel is installed, find the \"custom\" path ({path}), modify and save the file directly, and it will still be effective.",
+      "customJSAndCssAlert": "You can also edit the files in \"{path}\" directly on the server",
       "favicon": "site icon",
       "isEnableItemCardCache": "Enable item card data cache",
       "isEnableItemCardCacheTip": "Whether to enable project card data caching, it can improve grouping and card loading speed after activation",
@@ -182,33 +187,9 @@
       "stopOpenApi": "DisableOpenAPI",
       "updateTokenDialogText": "Are you sure you want to continue? Token will become invalid if you continue to operate."
     },
-    "proAuth": {
-      "FAQButton": "View FAQ",
-      "card": {
-        "expiredText": "Expired on {date}",
-        "notExpiredText": "{date} expires",
-        "upgradePRO": "Upgrade to PRO"
-      },
-      "funcDescription": "Function comparison",
-      "goToSunPanelAuthSite": "Authorized official website",
-      "hideProBadgeText": "Hide all PRO feature badges and descriptions",
-      "login": "Log in",
-      "loginSunPanel": "Log in to the Sun-Panel authorization platform",
-      "logout": "logout",
-      "logoutConfirm": "Are you sure you want to log out of your PRO authorized account?",
-      "notLogin": "Not logged in",
-      "password": "Password",
-      "refreshAuth": "Refresh authorization information",
-      "registerAccount": "No account, please register",
-      "serverError": "An error occurred with the authorization server, please try again later.",
-      "textDescription": "Since the author needs to make a living, some special features that are only available to Pro authorized users have been added to the project. \nIf you are willing, you can purchase support through the authorization platform. This is not only recognition of the author's hard development, but also a source of motivation to encourage the author to continue exploring and add more exciting features. \nThis support is entirely based on your volition. The author is fully aware of your generosity and trust. Therefore, even if more excellent Pro functions are added in the future, free functions will continue to be introduced, so stay tuned...❤️❤️❤️",
-      "tokenExpired": "The authorized account login has expired, please refresh the page and log in again",
-      "username": "Account",
-      "usernameWithPasswordIsNotEmpty": "Account and password cannot be empty"
-    },
     "uploadsFileManager": {
-      "alertText": "Here you can manage wallpapers and icons you have uploaded.",
-      "appName": "Upload File Management",
+      "alertText": "Manage the wallpapers and icons you have uploaded. The public gallery is maintained by admins and available to all accounts.",
+      "appName": "Gallery",
       "copyFailed": "Copy failed",
       "copyLink": "Copy link",
       "copySuccess": "The link is copied successfully. You can paste it in any image address bar and use it.",
@@ -273,7 +254,6 @@
     "no": "No",
     "noData": "No data available",
     "noHttpsWarning": "When accessed under non-https, this function may be limited",
-    "noPorAuth": "This function is a PRO authorized function and requires authorization before it can be used. If it has been authorized, please refresh the page. ",
     "onlyName": "Only Name",
     "password": "Password",
     "publicModeRestricted": "This feature is restricted in public mode.",
@@ -318,7 +298,6 @@
       "accountExist": "The account already exists, please try to add another account",
       "accountSwitch": "Account switch",
       "addAccount": "Add existing accounts",
-      "addAccountQuantityLimit": "Non-RPO authorization, the number of account switching is limited to {number}",
       "failed": "Invalid",
       "loggedInAccount": "Already logged in account",
       "logoutAllConfirmText": "Are you sure you want to safely log out of all accounts?",
@@ -336,7 +315,6 @@
     "searchBox": {
       "iconUploadHint": "It is recommended to use svg format for icon images, with a ratio of 1:1 recommended.",
       "inputPlaceholder": "Enter search content",
-      "noProAuth": "Non-PRO authorization, in addition to the default search engine, you can only add up to 2 custom search engines",
       "openWithNewOpen": "Search results open in new window",
       "searchEngineManage": "Search engine management",
       "uploadImage": "Select upload image/icon",
@@ -359,6 +337,13 @@
   },
   "form": {
     "required": "Required field"
+  },
+  "gallery": {
+    "mine": "My gallery",
+    "other": "Other",
+    "public": "Public gallery",
+    "selectFromGallery": "Select from gallery",
+    "upload": "Upload images"
   },
   "iconItem": {
     "add": "Add item",
@@ -435,9 +420,6 @@
     "goToLogin": "Go to login",
     "openLanUrl": "Open LAN URL",
     "openWanUrl": "Open WAN URL"
-  },
-  "proAuth": {
-    "appName": "PRO authorization"
   },
   "settingUserInfo": {
     "confirmLogoutText": "Are you sure you want to logout?",

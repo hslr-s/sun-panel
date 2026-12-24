@@ -6,13 +6,6 @@ export function get<T>() {
   })
 }
 
-export function checkNewVersion<T>(isCheckBeta: boolean) {
-  return post<T>({
-    url: '/about/version/checkNewVersion',
-    data: { isCheckBeta },
-  })
-}
-
 export function setAutoCheckNewVersion<T>(data: About.AutoCheckNewVersionConfig) {
   return post<T>({
     url: '/about/version/setAutoCheckNewVersion',

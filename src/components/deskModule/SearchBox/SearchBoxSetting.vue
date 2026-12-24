@@ -12,11 +12,11 @@ import {
 import type { SearchSaveDataType } from './base'
 import { defaultSearchEngineList, defaultSearchSaveData } from './base'
 import { t } from '@/locales'
-import { useAuthStore, useProAuthorizeStore } from '@/store'
+import { useAuthStore } from '@/store'
 import { useModuleConfig } from '@/store/modules'
-import { apiRespErrMsg, message } from '@/utils/cmn/apiMessage'
+import { apiRespErrMsg } from '@/utils/cmn/apiMessage'
 import { randomCode } from '@/utils/cmn'
-import { ProTag } from '@/components/common'
+import { GalleryPicker } from '@/components/common'
 
 interface State extends SearchSaveDataType {
 }
@@ -25,7 +25,6 @@ const dialog = useDialog()
 const formRef = ref<FormInst | null>(null)
 const moduleConfig = useModuleConfig()
 const authStore = useAuthStore()
-const proAuthStore = useProAuthorizeStore()
 const editModalShow = ref(false)
 const editModalIndex = ref(0)
 const searchSaveData = ref<State>({ ...defaultSearchSaveData })
@@ -58,11 +57,6 @@ const rules = {
   },
 }
 function handleAdd() {
-  if (proAuthStore.isExpired && searchSaveData.value.searchEngineList.length >= 2) {
-    message.warning(t('deskModule.searchBox.noProAuth'))
-    return
-  }
-
   editModalModel.value = { ...modelDefault }
   editModalTitle.value = t('common.add')
   editModalIsEdit.value = false
@@ -168,10 +162,6 @@ onMounted(() => {
       <NButton style="margin-right: 2px;" size="small" type="success" @click="handleAdd">
         {{ t("common.add") }}
       </NButton>
-
-      <div class="flex items-center">
-        <ProTag class="mx-2" show-icon :content="t('deskModule.searchBox.noProAuth')" />
-      </div>
     </NFlex>
 
     <!-- list -->
@@ -241,7 +231,7 @@ onMounted(() => {
           <div class="w-full">
             <div class="mb-2 flex items-center">
               <NAvatar :src="editModalModel.iconSrc" :size="50" />
-              <div class="ml-5">
+              <div class="ml-5 flex items-center gap-2">
                 <NUpload
                   action="/api/file/uploadImg"
                   name="imgfile"
@@ -255,6 +245,7 @@ onMounted(() => {
                     {{ t('deskModule.searchBox.uploadImage') }}
                   </NButton>
                 </NUpload>
+                <GalleryPicker @select="(src: string) => editModalModel.iconSrc = src" />
               </div>
             </div>
             <div class="text-xs my-1">

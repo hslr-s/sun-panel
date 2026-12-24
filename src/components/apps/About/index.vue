@@ -1,8 +1,8 @@
 <script setup lang="ts">
-import { NBadge, NButton, NCheckbox, NDivider, NFlex, NGradientText, NTag } from 'naive-ui'
-import { computed, onMounted, ref } from 'vue'
-import { checkNewVersion as checkNewVersionApi, get } from '@/api/system/about'
-import { useAppStore, useAuthStore } from '@/store'
+import { NDivider, NGradientText } from 'naive-ui'
+import { onMounted, ref } from 'vue'
+import { get } from '@/api/system/about'
+import { useAppStore } from '@/store'
 import srcSvglogo from '@/assets/logo.svg'
 import srcGitee from '@/assets/about_image/gitee.png'
 import srcGithub from '@/assets/about_image/github.png'
@@ -10,10 +10,8 @@ import srcDocker from '@/assets/about_image/docker.png'
 import srcBilibili from '@/assets/about_image/bilibili.png'
 import srcYoutube from '@/assets/about_image/youtube.png'
 import srcQQGroupQR from '@/assets/about_image/qq_group_qr2.png'
-import { RoundCardModal, STip } from '@/components/common'
-import { message } from '@/utils/cmn/apiMessage'
+import { RoundCardModal } from '@/components/common'
 import { t } from '@/locales'
-import { buildTimeString } from '@/utils/cmn'
 import { useDomainLinks } from '@/hooks/useDomainLinks'
 
 interface Version {
@@ -22,16 +20,10 @@ interface Version {
 }
 
 const appStore = useAppStore()
-const uauthStore = useAuthStore()
 const versionName = ref('')
 const qqGroupQRShow = ref(false)
 const frontVersion = import.meta.env.VITE_APP_VERSION || 'unknown'
-const isCheckBeta = ref(false)
-const newVersionInfo = ref<About.NewVersionInfo | null>(null)
-const checkLoading = ref(false)
-const isCheckFailed = ref(false)
 const domainLinks = useDomainLinks()
-const isAdmin = computed(() => uauthStore.userInfo?.role === 1)
 
 // 新增判断是否为beta版本的函数
 function isBetaVersion(version: string): boolean {
@@ -55,25 +47,11 @@ function getWebsiteUrl(): string {
   return 'http://doc.sun-panel.top'
 }
 
-async function checkNewVersion() {
-  checkLoading.value = true
-  await checkNewVersionApi<About.NewVersionInfo | null>(isCheckBeta.value).then(({ data }) => {
-    newVersionInfo.value = data
-    isCheckFailed.value = false
-  }).catch(() => {
-    isCheckFailed.value = true
-    message.error(t('common.failed'))
-  })
-  checkLoading.value = false
-}
-
 onMounted(() => {
   get<Version>().then((res) => {
     if (res.code === 0)
       versionName.value = res.data.versionName
   })
-  if (isAdmin.value)
-    checkNewVersion()
 })
 </script>
 
@@ -97,57 +75,6 @@ onMounted(() => {
           </a>
         </NGradientText>
       </div>
-
-      <div v-if="!checkLoading && isAdmin" class="mt-2">
-        <NFlex v-if="newVersionInfo !== null" justify="center" align="center" style="margin:10px 0 ;" :title="t('apps.about.viewUpdateLog')">
-          {{ t('apps.about.haveNewVersion') }}
-          <NBadge value="New" processing :offset="[5, -5]">
-            <NTag type="info">
-              <!-- 修改检测新版本后跳转的逻辑 -->
-              <a
-                :href="getUpdateLogLink(newVersionInfo.version)"
-                target="_blank"
-                class="link"
-              >
-                v{{ newVersionInfo.version }}
-              </a>
-            </NTag>
-          </NBadge>
-          <template v-if="newVersionInfo.type === 'release'">
-            ({{ buildTimeString(newVersionInfo.releaseTime, "YYYY-MM-DD") }})
-          </template>
-        </NFlex>
-
-        <NFlex v-else-if="!isCheckFailed && newVersionInfo === null " justify="center" style="margin:10px 0 ;">
-          <NTag type="success">
-            {{ t('apps.about.alreadyLatestVersion') }}
-          </NTag>
-        </NFlex>
-
-        <NFlex v-if="isCheckFailed" justify="center" style="margin:10px 0 ;">
-          <NTag type="error">
-            <a href="https://github.com/hslr-s/sun-panel/releases" target="_blank"> {{ t("apps.about.checkFailed") }}</a>
-          </NTag>
-        </NFlex>
-      </div>
-
-      <NFlex v-if="isAdmin" align="center" justify="center">
-        <NCheckbox v-model:checked="isCheckBeta">
-          Beta
-        </NCheckbox>
-        <NButton size="tiny" type="success" :loading="checkLoading" @click="checkNewVersion">
-          {{ $t('apps.about.checkUpdate') }}
-        </NButton>
-        <STip>
-          <div class="max-w-[300px]">
-            <p>{{ t("apps.about.checkUploadTip1") }}</p>
-            <br>
-            <p>{{ t("apps.about.checkUploadTip2") }}</p>
-            <br>
-            <p>{{ t("apps.about.checkUploadTip3") }}</p>
-          </div>
-        </STip>
-      </NFlex>
     </div>
 
     <NDivider style="margin:10px 0;padding: 0 10px">

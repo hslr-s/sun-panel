@@ -1,12 +1,14 @@
 <script setup lang="ts">
-import { NAlert, NButton, NButtonGroup, NCard, NEllipsis, NImage, NImageGroup, NSpin, useDialog, useMessage } from 'naive-ui'
-import { onMounted, ref } from 'vue'
+import { NAlert, NButton, NButtonGroup, NCard, NEllipsis, NImage, NImageGroup, NRadioButton, NRadioGroup, NSpin, NTabPane, NTabs, NUpload, useDialog, useMessage } from 'naive-ui'
+import type { UploadFileInfo } from 'naive-ui'
+import { computed, onMounted, ref, watch } from 'vue'
 import { deletes, getList } from '@/api/system/file'
 import { set as savePanelConfig } from '@/api/panel/userConfig'
 import { RoundCardModal, SvgIcon } from '@/components/common'
-import { copyToClipboard, timeFormat } from '@/utils/cmn'
+import { apiRespErrMsg, copyToClipboard, timeFormat } from '@/utils/cmn'
 import { t } from '@/locales'
-import { usePanelState } from '@/store'
+import { useAuthStore, usePanelState } from '@/store'
+import { FileType } from '@/enums'
 
 interface InfoModalState {
   title: string
@@ -17,7 +19,14 @@ const imageList = ref<File.Info[]>([])
 const ms = useMessage()
 const dialog = useDialog()
 const panelStore = usePanelState()
+const authStore = useAuthStore()
 const loading = ref(false)
+const scope = ref<'mine' | 'public'>('mine')
+const fileType = ref<FileType>(FileType.CardIcon)
+const isPublic = computed(() => scope.value === 'public')
+// 公共图库仅管理员可以上传和删除
+const canEdit = computed(() => !isPublic.value || authStore.userInfo?.role === 1)
+let requestId = 0
 const infoModalState = ref<InfoModalState>({
   show: false,
   title: '',
@@ -25,11 +34,31 @@ const infoModalState = ref<InfoModalState>({
 })
 
 async function getFileList() {
+  const id = ++requestId
   loading.value = true
-  const { data } = await getList<Common.ListResponse<File.Info[]>>().finally(() => {
-    loading.value = false
-  })
-  imageList.value = data.list
+  try {
+    const { data } = await getList<Common.ListResponse<File.Info[]>>({ isPublic: isPublic.value, type: fileType.value })
+    // 快速切换筛选条件时，忽略过期的响应
+    if (id === requestId)
+      imageList.value = data.list
+  }
+  catch (error) {
+    apiRespErrMsg(error)
+  }
+  finally {
+    if (id === requestId)
+      loading.value = false
+  }
+}
+
+function handleUploadFinish({ file, event }: { file: UploadFileInfo; event?: ProgressEvent }) {
+  const res = JSON.parse((event?.target as XMLHttpRequest).response)
+  if (res.code === 0)
+    getFileList()
+  else
+    apiRespErrMsg(res)
+
+  return file
 }
 
 async function copyImageUrl(text: string) {
@@ -84,6 +113,11 @@ function handleSetWallpaper(imgSrc: string) {
   })
 }
 
+watch([scope, fileType], () => {
+  imageList.value = []
+  getFileList()
+})
+
 onMounted(() => {
   getFileList()
 })
@@ -95,6 +129,40 @@ onMounted(() => {
       <NAlert type="info" :bordered="false">
         {{ $t('apps.uploadsFileManager.alertText') }}
       </NAlert>
+
+      <NTabs v-model:value="scope" class="mt-2" type="segment" size="small">
+        <NTabPane name="mine" :tab="t('gallery.mine')" />
+        <NTabPane name="public" :tab="t('gallery.public')" />
+      </NTabs>
+      <div class="flex items-center flex-wrap gap-2 mt-2">
+        <NRadioGroup v-model:value="fileType" size="small">
+          <NRadioButton :value="FileType.CardIcon">
+            {{ t('common.icon') }}
+          </NRadioButton>
+          <NRadioButton :value="FileType.Wallpaper">
+            {{ t('apps.baseSettings.wallpaper') }}
+          </NRadioButton>
+          <NRadioButton :value="FileType.Unknown">
+            {{ t('gallery.other') }}
+          </NRadioButton>
+        </NRadioGroup>
+        <NUpload
+          v-if="canEdit"
+          class="gallery-upload"
+          action="/api/file/uploadImg"
+          accept="image/*"
+          multiple
+          name="imgfile"
+          :show-file-list="false"
+          :headers="{ token: authStore.token as string }"
+          :data="{ type: String(fileType), public: isPublic ? '1' : '0' }"
+          @finish="handleUploadFinish"
+        >
+          <NButton size="small" type="primary">
+            {{ t('gallery.upload') }}
+          </NButton>
+        </NUpload>
+      </div>
 
       <div v-if="loading" class="w-20 h-[100px] mt-10">
         <NSpin description="loading" />
@@ -138,7 +206,7 @@ onMounted(() => {
                         <SvgIcon icon="lucide:wallpaper" />
                       </template>
                     </NButton>
-                    <NButton size="tiny" tertiary type="error" style="cursor: pointer;" :title="$t('common.delete')" @click="handleDelete(item.id as number)">
+                    <NButton v-if="canEdit" size="tiny" tertiary type="error" style="cursor: pointer;" :title="$t('common.delete')" @click="handleDelete(item.id as number)">
                       <template #icon>
                         <SvgIcon icon="material-symbols-delete" />
                       </template>
@@ -191,6 +259,10 @@ onMounted(() => {
   justify-content: center;
   align-items: center;
   height: 80px;
+}
+
+.gallery-upload {
+  width: auto;
 }
 
 .img-group {

@@ -40,8 +40,9 @@ const (
 )
 
 var (
-	ErrUploadExtensionNameNotAllowed = errors.New("extension not allowed") // "上传文件类型不允许"
-	ErrUploadExceedMaxSize           = errors.New("exceeds maximum size")  // "上传文件超出最大尺寸"
+	ErrUploadExtensionNameNotAllowed = errors.New("extension not allowed")                         // "上传文件类型不允许"
+	ErrUploadExceedMaxSize           = errors.New("exceeds maximum size")                          // "上传文件超出最大尺寸"
+	ErrUploadPublicNotAllowed        = errors.New("no permission to upload to the public gallery") // 无权上传到公共图库
 )
 
 // 验证输入是否有效并返回错误
@@ -97,8 +98,14 @@ func validateInputStruct(params interface{}) (errMsg string, err error) {
 // }
 
 // 保存图片并将记录保存到数据库中
+// 表单字段 public=1 时保存到公共图库，仅管理员可用
 func UploadFileAndSave(c *gin.Context, agreeExtNames []string, maxSize int64) (fileInfo models.File, err error) {
 	userInfo, _ := base.GetCurrentUserInfo(c)
+	isPublic := c.PostForm("public") == "1"
+	if isPublic && userInfo.Role != 1 {
+		err = ErrUploadPublicNotAllowed
+		return
+	}
 	configUpload := global.Config.GetValueString("base", "source_path")
 
 	// 文件类型
@@ -128,7 +135,9 @@ func UploadFileAndSave(c *gin.Context, agreeExtNames []string, maxSize int64) (f
 			os.MkdirAll(fildDir, os.ModePerm)
 		}
 		filepath := fmt.Sprintf("%s%s%s", fildDir, fileName, fileExt)
-		c.SaveUploadedFile(f, filepath)
+		if err = c.SaveUploadedFile(f, filepath); err != nil {
+			return
+		}
 
 		pureFilePath := filepath[len(configUpload):]
 		// 向数据库添加记录
@@ -138,6 +147,7 @@ func UploadFileAndSave(c *gin.Context, agreeExtNames []string, maxSize int64) (f
 			Src:      pureFilePath,
 			Type:     fileType,
 			Ext:      fileExt,
+			IsPublic: isPublic,
 		}
 
 		err = global.Db.Create(&fileInfo).Error

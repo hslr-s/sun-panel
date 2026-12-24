@@ -25,45 +25,6 @@ func (a *About) Get(c *gin.Context) {
 	})
 }
 
-func (a *About) CheckNewVersion(c *gin.Context) {
-	type Req struct {
-		IsCheckBeta bool
-	}
-
-	req := Req{}
-
-	if err := c.ShouldBindBodyWith(&req, binding.JSON); err != nil {
-		apiReturn.ErrorParamFomat(c, err.Error())
-		return
-	}
-
-	var newVersion *biz.LatestVersion
-
-	v, err := biz.ProAuth.CheckNewVersion(biz.VersionTypeRelease)
-	if err != nil {
-		apiReturn.Error(c, "fail2")
-		return
-	}
-
-	if v != nil {
-		newVersion = v
-	}
-
-	if req.IsCheckBeta {
-		v, err := biz.ProAuth.CheckNewVersion(biz.VersionTypeBeta)
-		if err != nil {
-			apiReturn.Error(c, "fail3")
-			return
-		}
-
-		if v != nil {
-			newVersion = v
-		}
-	}
-
-	apiReturn.SuccessData(c, newVersion)
-}
-
 func (a *About) SetAutoCheckNewVersion(c *gin.Context) {
 	req := AboutSetAutoCheckNewVersionReq{}
 

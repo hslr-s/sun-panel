@@ -13,7 +13,6 @@ import (
 
 	"sun-panel/router/docker"
 	"sun-panel/router/openApi"
-	"sun-panel/router/openness"
 	"sun-panel/router/panel"
 	"sun-panel/router/system"
 
@@ -64,7 +63,6 @@ func InitRouter(router *gin.Engine) *gin.Engine {
 	system.Init(routerGroup)
 	panel.Init(routerGroup)
 	docker.Init(routerGroup)
-	openness.Init(routerGroup)
 
 	// 开放API
 	openApi.Init(rootRouter)

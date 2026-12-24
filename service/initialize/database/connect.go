@@ -107,6 +107,20 @@ func GetLogger() logger.Interface {
 
 }
 
+// Models 返回所有需要建表的模型，备份与恢复也以此为准
+func Models() []interface{} {
+	return []interface{}{
+		&models.User{},
+		&models.SystemSetting{},
+		&models.ItemIcon{},
+		&models.UserConfig{},
+		&models.File{},
+		&models.ItemIconGroup{},
+		&models.ModuleConfig{},
+		&models.OpenApiToken{},
+	}
+}
+
 // 创建数据库
 func CreateDatabase(driver string, db *gorm.DB) error {
 
@@ -116,16 +130,7 @@ func CreateDatabase(driver string, db *gorm.DB) error {
 	}
 
 	// 创建数据表
-	err := db.AutoMigrate(
-		&models.User{},
-		&models.SystemSetting{},
-		&models.ItemIcon{},
-		&models.UserConfig{},
-		&models.File{},
-		&models.ItemIconGroup{},
-		&models.ModuleConfig{},
-		&models.OpenApiToken{},
-	)
+	err := db.AutoMigrate(Models()...)
 
 	return err
 }

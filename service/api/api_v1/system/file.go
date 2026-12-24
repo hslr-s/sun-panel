@@ -1,7 +1,9 @@
 package system
 
 import (
+	"errors"
 	"fmt"
+	"io"
 	"os"
 	"path"
 	"strconv"
@@ -87,6 +89,8 @@ func (a *FileApi) UploadImg(c *gin.Context) {
 		switch err {
 		case base.ErrUploadExtensionNameNotAllowed:
 			apiReturn.ErrorByCode(c, apiReturn.ErrCodeUnsupportedFileFormat)
+		case base.ErrUploadPublicNotAllowed:
+			apiReturn.ErrorByCode(c, apiReturn.ErrCodeNoCurrentPermission)
 		default:
 			global.Logger.Error(err.Error())
 			apiReturn.ErrorByCode(c, apiReturn.ErrCodeUploadFailed)
@@ -143,11 +147,30 @@ func (a *FileApi) UploadFiles(c *gin.Context) {
 	})
 }
 
+type FileGetListReq struct {
+	IsPublic bool `json:"isPublic"` // true 查询公共图库，false 查询自己的图库
+	Type     *int `json:"type"`     // 文件类型，不传查询全部
+}
+
 func (a *FileApi) GetList(c *gin.Context) {
+	req := FileGetListReq{}
+	// 兼容旧版：允许不传请求体
+	if err := c.ShouldBindBodyWith(&req, binding.JSON); err != nil && !errors.Is(err, io.EOF) {
+		apiReturn.ErrorParamFomat(c, err.Error())
+		return
+	}
+
 	list := []models.File{}
 	userInfo, _ := base.GetCurrentUserInfo(c)
 	var count int64
-	if err := global.Db.Order("created_at desc").Find(&list, "user_id=?", userInfo.ID).Count(&count).Error; err != nil {
+	db := global.Db.Order("created_at desc").Where("is_public=?", req.IsPublic)
+	if !req.IsPublic {
+		db = db.Where("user_id=?", userInfo.ID)
+	}
+	if req.Type != nil {
+		db = db.Where("type=?", *req.Type)
+	}
+	if err := db.Find(&list).Count(&count).Error; err != nil {
 		apiReturn.ErrorDatabase(c, err.Error())
 		return
 	}
@@ -167,6 +190,8 @@ func (a *FileApi) GetList(c *gin.Context) {
 			"createTime": v.CreatedAt,
 			"updateTime": v.UpdatedAt,
 			"path":       v.Src,
+			"type":       v.Type,
+			"isPublic":   v.IsPublic,
 		})
 	}
 	apiReturn.SuccessListData(c, data, count)
@@ -183,8 +208,18 @@ func (a *FileApi) Deletes(c *gin.Context) {
 	err := global.Db.Transaction(func(tx *gorm.DB) error {
 		files := []models.File{}
 
-		if err := tx.Order("created_at desc").Find(&files, "user_id=? AND id in ?", userInfo.ID, req.Ids).Error; err != nil {
+		// 自己的图片可以删除，公共图库的图片仅管理员可以删除
+		query := tx.Where("id in ?", req.Ids)
+		if userInfo.Role == 1 {
+			query = query.Where("user_id=? OR is_public=?", userInfo.ID, true)
+		} else {
+			query = query.Where("user_id=? AND is_public=?", userInfo.ID, false)
+		}
+		if err := query.Find(&files).Error; err != nil {
 			return err
+		}
+		if len(files) == 0 {
+			return nil
 		}
 
 		for _, v := range files {
@@ -211,7 +246,7 @@ func (a *FileApi) Deletes(c *gin.Context) {
 			}
 		}
 
-		if err := tx.Order("created_at desc").Delete(&files, "user_id=? AND id in ?", userInfo.ID, req.Ids).Error; err != nil {
+		if err := tx.Delete(&files).Error; err != nil {
 			return err
 		}
 

@@ -10,10 +10,9 @@ import IconEditor from '../IconEditor.vue'
 import UrlAddressInput from './components/UrlAddressInput.vue'
 import type { SystemApp } from '@/utils/cmn/builtInApps'
 import { t } from '@/locales'
-import { AppLoader, ProAuthOverlay, ProTag, RoundCardModal, STip } from '@/components/common/'
+import { AppLoader, RoundCardModal, STip } from '@/components/common/'
 import { getList as getContainerListApi } from '@/api/docker/container'
 import { DockerContainerInfoState } from '@/enums/docker'
-import { useProAuthorizeStore } from '@/store'
 
 const props = defineProps<{
   itemInfo: Panel.Info
@@ -29,7 +28,6 @@ const emit = defineEmits<{
 // const getIconLoading = ref([false, false])
 const containerListLoading = ref(false)
 const ms = useMessage()
-const proAuthStore = useProAuthorizeStore()
 const containers = ref<Docker.Container.Info[]>([])
 async function getContainerList() {
   containerListLoading.value = true
@@ -278,20 +276,17 @@ function handleChange(value: string, appInfo: SystemApp) {
         </span>
       </template>
 
-      <ProAuthOverlay :show="proAuthStore.isExpired">
-        <NSwitch v-model:value="model.expandParam.openPageAndStart" />
-        <!-- <div v-if="model.expandParam.openPageAndStart" class="flex items-center">
-        <span class="mr-2 ml-5">容器启动后延时打开页面</span>
-        <NInputNumber
-          v-model:value="model.expandParam.openPageAndStartDelaySecond"
-          style="width: 80px;"
-          :min="0"
-          :max="60"
-        />
-        <span class="ml-2">s</span>
-      </div> -->
-        <ProTag class="ml-2" />
-      </ProAuthOverlay>
+      <NSwitch v-model:value="model.expandParam.openPageAndStart" />
+      <!-- <div v-if="model.expandParam.openPageAndStart" class="flex items-center">
+      <span class="mr-2 ml-5">容器启动后延时打开页面</span>
+      <NInputNumber
+        v-model:value="model.expandParam.openPageAndStartDelaySecond"
+        style="width: 80px;"
+        :min="0"
+        :max="60"
+      />
+      <span class="ml-2">s</span>
+    </div> -->
     </NFormItem>
 
     <NFormItem path="openMethod">

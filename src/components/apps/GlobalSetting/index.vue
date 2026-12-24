@@ -7,8 +7,7 @@ import {
   NInput, NPopconfirm, NSwitch, NUpload, NUploadDragger, useMessage,
 } from 'naive-ui'
 import Custom from './Custom.vue'
-import { useGlobalSitesettingStore } from './store'
-import { ProAuthOverlay, ProTag, STip } from '@/components/common'
+import { GalleryPicker, STip } from '@/components/common'
 import { useAuthStore } from '@/store'
 import { getSiteStting as getSiteSttingApi, saveSiteStting as saveSiteSettingApi } from '@/api/panel/globalSetting'
 import { t } from '@/locales'
@@ -17,7 +16,6 @@ import { defaultSetting } from '@/store/modules/app/helper'
 import { FileType } from '@/enums'
 
 const authStore = useAuthStore()
-const globalSitesettingStore = useGlobalSitesettingStore()
 const ms = useMessage()
 const icoThumbnailUrl = ref('')
 const icoImageFile = ref<File | null>(null)
@@ -158,45 +156,39 @@ onMounted(() => {
       <div>
         <div class="text-slate-500 mb-[5px] font-bold">
           {{ $t('apps.globalSetting.title') }}
-          <ProTag />
         </div>
-        <ProAuthOverlay :show="globalSitesettingStore.proIsExpired">
-          <div class="flex items-center mt-[5px]">
-            <NInput
-              v-model:value="siteSetting.title" type="text" show-count :maxlength="20"
-              :placeholder="t('common.inputPlaceholder')"
-            />
-          </div>
-        </ProAuthOverlay>
+        <div class="flex items-center mt-[5px]">
+          <NInput
+            v-model:value="siteSetting.title" type="text" show-count :maxlength="20"
+            :placeholder="t('common.inputPlaceholder')"
+          />
+        </div>
       </div>
       <NDivider />
       <div>
         <div class="text-slate-500 mb-[5px] font-bold">
           {{ $t('apps.globalSetting.favicon') }}
-          <ProTag />
         </div>
 
-        <ProAuthOverlay :show="globalSitesettingStore.proIsExpired">
-          <div>
-            <NImage
-              width="100" style="width: 80px; height: 80px;border: 1px solid #e9e9e9;" :src="icoThumbnailUrl"
-              preview-disabled
-            />
-            <br>
-            <NButtonGroup size="small">
-              <NButton for="fileIcoUpload" @click="handleSelectIcoFile">
-                {{ t('apps.globalSetting.selectIcoImage') }}
-              </NButton>
-              <NButton for="fileIcoUpload" :disabled="icoThumbnailUrl === ''" @click="handleDeleteIcoFile">
-                {{ t('apps.globalSetting.clearIcoImage') }}
-              </NButton>
-            </NButtonGroup>
-            <input
-              id="fileIcoUpload" type="file" accept=".ico" style="display: none;"
-              @change="handleFileIcoUploadChange"
-            >
-          </div>
-        </ProAuthOverlay>
+        <div>
+          <NImage
+            width="100" style="width: 80px; height: 80px;border: 1px solid #e9e9e9;" :src="icoThumbnailUrl"
+            preview-disabled
+          />
+          <br>
+          <NButtonGroup size="small">
+            <NButton for="fileIcoUpload" @click="handleSelectIcoFile">
+              {{ t('apps.globalSetting.selectIcoImage') }}
+            </NButton>
+            <NButton for="fileIcoUpload" :disabled="icoThumbnailUrl === ''" @click="handleDeleteIcoFile">
+              {{ t('apps.globalSetting.clearIcoImage') }}
+            </NButton>
+          </NButtonGroup>
+          <input
+            id="fileIcoUpload" type="file" accept=".ico" style="display: none;"
+            @change="handleFileIcoUploadChange"
+          >
+        </div>
       </div>
 
       <NDivider />
@@ -204,13 +196,10 @@ onMounted(() => {
       <div>
         <div class="text-slate-500 mb-[5px] font-bold">
           {{ $t('apps.globalSetting.isEnableLoginCaptcha') }}
-          <ProTag />
         </div>
-        <ProAuthOverlay :show="globalSitesettingStore.proIsExpired">
-          <div class="flex items-center mt-[5px]">
-            <NSwitch v-model:value="siteSetting.isEnableLoginCaptcha" />
-          </div>
-        </ProAuthOverlay>
+        <div class="flex items-center mt-[5px]">
+          <NSwitch v-model:value="siteSetting.isEnableLoginCaptcha" />
+        </div>
       </div>
 
       <NDivider />
@@ -238,6 +227,7 @@ onMounted(() => {
 
         <div class="flex items-center mt-[5px]">
           <span class="mr-[10px]">{{ $t('apps.globalSetting.customImageURL') }}</span>
+          <GalleryPicker :type="FileType.Wallpaper" @select="(src: string) => siteSetting.loginBackgroundUrl = src" />
         </div>
         <NInput v-model:value="siteSetting.loginBackgroundUrl" type="text" size="small" clearable />
       </div>
