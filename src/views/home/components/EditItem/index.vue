@@ -18,10 +18,12 @@ import { t } from '@/locales'
 import { apiRespErrMsg } from '@/utils/cmn/apiMessage'
 import { PanelCardType, PanelPanelConfigStyleEnum } from '@/enums'
 import { defaultItemCardBackgroundColor } from '@/utils/defaultData'
+import { ss } from '@/utils/storage'
 import { STip } from '@/components/common'
 import { useDomainLinks } from '@/hooks/useDomainLinks'
 import { useAuthStore } from '@/store'
 import { AdminAuthRole } from '@/enums/admin'
+import { VisitMode } from '@/enums/auth'
 
 interface Props {
   visible: boolean
@@ -116,10 +118,54 @@ const show = computed({
   },
 })
 
+function getOpacityKey() {
+  const id = authStore.userInfo?.id
+  if (authStore.visitMode === VisitMode.VISIT_MODE_LOGIN && id && id > 0 && Number.isSafeInteger(id))
+    return `item-card-alpha-${id}`
+}
+
+function getNewCardBackground() {
+  const key = getOpacityKey()
+  if (!key)
+    return defaultItemCardBackgroundColor
+
+  try {
+    const alpha = ss.get(key)
+    if (typeof alpha === 'string' && /^[\da-f]{2}$/i.test(alpha))
+      return defaultItemCardBackgroundColor.slice(0, 7) + alpha
+  }
+  catch {
+    // 浏览器禁用本地存储时仍可添加卡片
+  }
+  return defaultItemCardBackgroundColor
+}
+
+function rememberCardOpacity(key: string, color?: string) {
+  if (typeof color !== 'string' || !/^#[\da-f]{6}([\da-f]{2})?$/i.test(color))
+    return
+  try {
+    ss.set(key, color.slice(7) || 'ff')
+  }
+  catch {
+    // 本地偏好保存失败不影响卡片保存结果
+  }
+}
+
+let saveSequence = 0
+let lastSavedOpacity = 0
+
 async function editApi() {
   submitLoading.value = true
+  // 保存完成前可能切换账号、重开弹窗或发起另一次保存
+  const key = model.value.id ? undefined : getOpacityKey()
+  const sequence = ++saveSequence
 
-  await edit<Panel.ItemInfo>(model.value).then(({ data }) => {
+  await edit<Panel.ItemInfo & { userId: number }>(model.value).then(({ data }) => {
+    if (key && key === getOpacityKey() && sequence > lastSavedOpacity
+      && data?.id && data.id > 0 && Number.isSafeInteger(data.id) && data.userId === authStore.userInfo?.id) {
+      lastSavedOpacity = sequence
+      rememberCardOpacity(key, data?.backgroundColor)
+    }
     show.value = false
     model.value = { ...restoreDefault }
     emit('done', data)
@@ -150,7 +196,7 @@ watch(() => props.visible, (newValue) => {
       model.value.itemIconGroupId = props.itemGroupId
 
     if (!model.value.backgroundColor || model.value.backgroundColor === '')
-      model.value.backgroundColor = defaultItemCardBackgroundColor
+      model.value.backgroundColor = props.itemInfo?.id ? defaultItemCardBackgroundColor : getNewCardBackground()
     if (!model.value.cardType || model.value.cardType === 0)
       model.value.cardType = 1
 
