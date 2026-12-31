@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { VueDraggable } from 'vue-draggable-plus'
 import { NBackTop, NButton, useDialog, useMessage } from 'naive-ui'
-import { nextTick, onMounted, ref } from 'vue'
+import { nextTick, onMounted, onUnmounted, ref } from 'vue'
 import { AppStarter, EditItem, ItemCards } from './components'
 import { AccountSwitcher, Clock, SearchBox, SystemMonitor } from '@/components/deskModule'
 import { Loading, SvgIcon } from '@/components/common'
@@ -42,6 +42,7 @@ const settingModalShow = ref(false)
 
 const items = ref<ItemGroup[]>([])
 const filterItems = ref<ItemGroup[]>([])
+let searchKeyword = ''
 
 let hasRunFooterJS = false
 
@@ -62,86 +63,173 @@ async function getGlobalConfig() {
   }
 }
 
+let listVersion = 0
+let loadingList = false
+const groupRequests = new WeakMap<ItemGroup, Promise<unknown>>()
+
+// 切换账号或重新加载后，旧请求不能覆盖当前列表
+function listKey() {
+  return `${listVersion}:${authStore.visitMode}:${authStore.userInfo?.id}`
+}
+
+onUnmounted(() => {
+  listVersion++
+})
+
+function syncItemCache(changed?: Panel.ItemInfo) {
+  try {
+    if (appStore.siteSetting.isDisableItemCardCache !== false) {
+      if (panelState.itemGroupCardCacheData.length)
+        panelState.setItemGroupCacheData([])
+      return
+    }
+
+    // 缓存与拖拽列表分离，未保存排序时只替换已编辑的卡片
+    const snapshot = items.value.map((group) => {
+      const cards = group.sortStatus || groupRequests.has(group)
+        ? panelState.itemGroupCardCacheData.find(old => old.id === group.id)?.items
+        : group.items
+      return {
+        ...group,
+        hoverStatus: false,
+        sortStatus: false,
+        items: cards?.map(card => changed && changed.id === card.id ? changed : card),
+      }
+    })
+    if (snapshot.every(group => group.items))
+      panelState.setItemGroupCacheData(snapshot)
+  }
+  catch {
+    // 本地存储不可写时保留页面更新
+  }
+}
+
 async function getList() {
-  let isEnableSyncCache = false // 是否开启同步缓存数据 - 仅限首次无缓存数据时开启 - 非持久缓存数据
+  listVersion++
+  const key = listKey()
+  loadingList = true
   itemCardsLoading.value = true // 加载中
 
   // 是否全局禁用了缓存
   if (appStore.siteSetting.isDisableItemCardCache === false) {
     // 优先使用缓存数据
-    filterItems.value = panelState.itemGroupCardCacheData
+    if (!searchKeyword)
+      filterItems.value = panelState.itemGroupCardCacheData
     nextTick(() => {
-      itemCardsLoading.value = false
+      if (key === listKey())
+        itemCardsLoading.value = false
     })
   }
 
-  // 当缓存的数据为0的时候，显示加载的loading
-  if (filterItems.value.length === 0) {
-    isEnableSyncCache = true // 如果之前没有缓存数据将开启
-  }
-
-  // 获取组数据
-  getGroupList<Common.ListResponse<ItemGroup[]>>().then(({ data }) => {
-    items.value = data.list
-
-    const getAllGroupList = async () => {
-      for (let i = 0; i < data.list.length; i++) {
-        const element = data.list[i]
-        // console.log('正在组', element.id)
-        if (element.id) {
-          await updateItemIconGroupByNet(i, element.id)
-        }
-
-        // 如果之前没有缓存数据将开启同步缓存数据
-        // 避免首次无缓存数据等待所有数据加载完毕显示延迟过高
-        if (isEnableSyncCache) {
-          filterItems.value = items.value
-
-          // 未禁用缓存将保存为缓存数据
-          if (appStore.siteSetting.isDisableItemCardCache === false) {
-            panelState.setItemGroupCacheData(items.value)
-          }
-        }
-      }
+  const showProgress = !items.value.length && !filterItems.value.length
+  try {
+    const { data } = await getGroupList<Common.ListResponse<ItemGroup[]>>()
+    if (key !== listKey())
+      return
+    // 首次无缓存时逐组显示，刷新失败时保留现有完整列表
+    const groups = ref(data.list)
+    if (showProgress)
+      items.value = groups.value
+    itemCardsLoading.value = false
+    for (const group of groups.value) {
+      await updateItemIconGroupByNet(group, false)
+      if (key !== listKey() || (!showProgress && !group.items))
+        return
+      if (showProgress)
+        itemFrontEndSearch(searchKeyword)
     }
 
-    getAllGroupList().then(() => {
-      // console.log('全部完毕')
-      filterItems.value = items.value
-
-      // 未禁用缓存将保存为缓存数据
-      if (appStore.siteSetting.isDisableItemCardCache === false) {
-        panelState.setItemGroupCacheData(items.value)
-        // console.log('已开启缓存')
-      }
-      else {
-        if (panelState.itemGroupCardCacheData.length !== 0) {
-          panelState.setItemGroupCacheData([])
-        }
-        // console.log('未开启缓存，置空')
-      }
-    })
-
-    // console.log(items)
-  }).catch((error) => {
-    apiRespErrMsg(error)
-  }).finally(() => {
-    itemCardsLoading.value = false
-  })
+    items.value = groups.value
+    itemFrontEndSearch(searchKeyword)
+    syncItemCache()
+  }
+  catch (error) {
+    if (key === listKey())
+      apiRespErrMsg(error)
+  }
+  finally {
+    if (key === listKey()) {
+      loadingList = false
+      itemCardsLoading.value = false
+    }
+  }
 }
 
 // 从后端获取组下面的图标
-async function updateItemIconGroupByNet(itemIconGroupIndex: number, itemIconGroupId: number) {
-  await getListByGroupId<Common.ListResponse<Panel.ItemInfo[]>>(itemIconGroupId).then((res) => {
-    if (res.code === 0)
-      items.value[itemIconGroupIndex].items = res.data.list
-  }).catch((error) => {
-    apiRespErrMsg(error)
-  })
+async function updateItemIconGroupByNet(group: ItemGroup, refresh = true) {
+  if (!group?.id)
+    return
+
+  const key = listKey()
+  const request = getListByGroupId<Common.ListResponse<Panel.ItemInfo[]>>(group.id)
+  groupRequests.set(group, request)
+  try {
+    const { data } = await request
+    if (key !== listKey() || groupRequests.get(group) !== request)
+      return
+    group.items = data.list
+    if (refresh && items.value.includes(group)) {
+      groupRequests.delete(group)
+      itemFrontEndSearch(searchKeyword)
+      syncItemCache()
+    }
+  }
+  catch (error) {
+    if (key === listKey() && groupRequests.get(group) === request)
+      apiRespErrMsg(error)
+  }
+  finally {
+    if (groupRequests.get(group) === request)
+      groupRequests.delete(group)
+  }
 }
 
-function handleEditSuccess(item: Panel.ItemInfo) {
-  getList()
+type UserCard = Panel.ItemInfo & { userId?: number }
+
+function handleEditSuccess(item: UserCard, original?: UserCard | null) {
+  const userId = authStore.userInfo?.id
+  if (!userId || authStore.visitMode !== VisitMode.VISIT_MODE_LOGIN || (item?.userId && item.userId !== userId))
+    return
+
+  const group = items.value.find(group => group.id === item?.itemIconGroupId)
+  const cards = group?.items
+  const index = cards?.findIndex(card => card.id === item?.id) ?? -1
+  // 结构变化、正在刷新或编辑时的原卡片已被替换时，以服务端列表为准
+  if (loadingList || !group || !cards
+    || !item?.id || !item.userId || original?.userId !== userId || index < 0 || cards[index] !== original
+    || typeof item.title !== 'string' || typeof item.url !== 'string'
+    || (item.description != null && typeof item.description !== 'string')) {
+    getList()
+    return
+  }
+
+  // 保存接口返回 JSON 字符串，列表接口返回对象
+  let expandParam = item.expandParam
+  if (typeof expandParam === 'string') {
+    try {
+      expandParam = JSON.parse(expandParam || '{}')
+    }
+    catch {
+      getList()
+      return
+    }
+  }
+  if (!expandParam || typeof expandParam !== 'object' || Array.isArray(expandParam)) {
+    getList()
+    return
+  }
+
+  // 编辑不更新排序，也不需要将保存接口的 user 字段写入列表缓存
+  const { cardType, icon, title, onlyName, url, lanUrl, description, openMethod, backgroundColor } = item
+  cards[index] = {
+    ...cards[index],
+    cardType, icon, title, onlyName, url, lanUrl, description, openMethod, backgroundColor, expandParam,
+  }
+  itemFrontEndSearch(searchKeyword)
+  syncItemCache(cards[index])
+  // 正在撤销排序时，必须用保存后的数据取代尚未返回的旧请求
+  if (groupRequests.has(group))
+    updateItemIconGroupByNet(group)
 }
 
 function handleChangeNetwork(mode: PanelStateNetworkModeEnum) {
@@ -273,6 +361,7 @@ onMounted(async () => {
 // 前端搜索过滤
 function itemFrontEndSearch(keyword?: string) {
   keyword = keyword?.trim()
+  searchKeyword = keyword ?? ''
   if (keyword !== '' && panelState.panelConfig.searchBoxSearchIcon) {
     const filteredData: ItemGroup[] = []
     for (let i = 0; i < items.value.length; i++) {
@@ -307,8 +396,7 @@ function handleSetSortStatus(groupIndex: number, sortStatus: boolean) {
   // 并未保存排序重新更新数据
   if (!sortStatus) {
     // 单独更新组
-    if (items.value[groupIndex] && items.value[groupIndex].id)
-      updateItemIconGroupByNet(groupIndex, items.value[groupIndex].id as number)
+    updateItemIconGroupByNet(items.value[groupIndex])
   }
 }
 

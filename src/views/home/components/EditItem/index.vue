@@ -55,7 +55,7 @@ const restoreDefault: Panel.Info = {
 
 interface Emit {
   (e: 'update:visible', visible: boolean): void
-  (e: 'done', item: Panel.Info): void// 创建完成
+  (e: 'done', item: Panel.Info, original?: Panel.Info | null): void
 }
 
 const domainLinks = useDomainLinks()
@@ -117,12 +117,13 @@ const show = computed({
 })
 
 async function editApi() {
+  const original = props.itemInfo
   submitLoading.value = true
 
   await edit<Panel.ItemInfo>(model.value).then(({ data }) => {
     show.value = false
     model.value = { ...restoreDefault }
-    emit('done', data)
+    emit('done', data, original)
   }).catch((error) => {
     if (error.code === -2)
       ms.error(`${t('common.saveFail')}: ${t('iconItem.onlyNameExisted')}`)
